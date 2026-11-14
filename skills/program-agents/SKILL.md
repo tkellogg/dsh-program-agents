@@ -1,6 +1,6 @@
 ---
 name: program-agents
-description: Program agents are regular scripts & apps that are monitored & maintained by agents (you). Use this skill to learn when & how to use them or manage them. Good uses include polling for jobs, files, web services, builing dashboards, giving more visibility, gathering user input in novel new ways, etc.
+description: Program agents are regular scripts & apps that are monitored & maintained by agents (you). Use this skill to learn when & how to use them or manage or debug them. Good uses include polling for jobs, files, web services, builing dashboards, giving more visibility, gathering user input in novel new ways, etc.
 ---
 
 # Program agents
@@ -33,6 +33,8 @@ You (the agent) should know:
 2. What the user was doing. Capture enough in the logs to figure out what the user was doing when things broke. Also carefully track interactions with external services. The usual — anything that can be unpredictable should be tracked carefully. Keep metrics, counts, latencies, etc. Generally keep these as DEBUG messages.
 3. What external services were doing. Keep metrics, counts, latencies, etc. Generally keep these as DEBUG messages.
 
+In [recovery.md](recovery.md) we discuss how to recover from errors or crashes. It's more specific than just fixing the error.
+
 Use an [operation ID](log-format.md) to correlate events across web requests, tool calls and messages; retain the same ID as `correlationId` for related Agent requests. Configure the logger's single active file as `./logs/app-log.jsonl` (or a registered logsPath); it rotates on size/UTC-day boundaries with bounded retention. JSONL records must have a stable versioned `log_type`, timestamp, level and message. Event IDs deduplicate stdout/file observations. Never log credentials, raw Cookie/Authorization headers, request bodies or sensitive personal data by default; key redaction does not make arbitrary free text or stack traces safe. It's wise to setup some sort of tooling to read logs and dashboard out latencies and operational events in a form that agents can make sense of (scripts are typically fine, dashboard UIs if the user needs it). In some cases it may be appropriate to export to DuckDB.
 
 ### Responding to errors
@@ -55,6 +57,7 @@ When writing code, you may come across a situation which is strange and might ne
 - Read [chat-sidebar.md](chat-sidebar.md) for native DSH/subagent conversations with history/event streaming and a copyable React sidebar + Hono backend. Append bounded, allowlisted page context on each user turn; never rewrite stable system/history prefixes to inject UI state.
 - Read [log-format.md](log-format.md) for the versioned JSONL standard, extensible `log_type` schemas, structured logger, buffering, redaction and rotation.
 - `program_register` accepts optional `supervision` (restart policy/budget/backoff, startAtStartup, supervisor route, error buffering) and explicit `access` grants. Defaults do not auto-restart/start. Startup runs only for existing, unarchived parent Sessions.
+- Read [recover.md](recover.md) EVERY TIME you fix a problem with the agent. It's a critical aspect of program agents, fixing the system, not just the software.
 
 ## Recommended stack
 
